@@ -10,7 +10,7 @@ export default function AdminStockInwardPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await callRetailApi('RVStockInward', { Action: 'Insert', ...form, SessId: '1', SessUser: 'Admin' });
+      const res = await callRetailApi('RVStockInward', { Action: 'Save', ...form, SessId: '1', SessUser: 'Admin' });
       setMsg(res?.Table?.[0]?.Res || 'Stock inward saved.');
     } catch (err) {
       setMsg(err.message);

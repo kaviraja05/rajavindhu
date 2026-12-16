@@ -19,18 +19,18 @@ export function saveBag(items) {
 
 export function addToBag(product, qty = 1) {
   const bag = getBag();
-  const id = product.SKU || product.PId || product.ProductCode || product.Name;
+  const id = product.SKU || product.Pid || product.PId || product.ProductCode || product.PName || product.Name;
   const idx = bag.findIndex((x) => (x.SKU || x.PId || x.ProductCode || x.Name) === id);
   if (idx >= 0) {
     bag[idx].Qty = Number(bag[idx].Qty || 1) + Number(qty || 1);
   } else {
     bag.push({
-      PId: product.PId || '',
+      PId: product.Pid || product.PId || '',
       SKU: product.SKU || product.ProductCode || '',
-      Name: product.ProductName || product.Name || 'Product',
-      Price: Number(product.SalePrice || product.MRP || product.Rate || product.Price || 0),
+      Name: product.PName || product.ProductName || product.Name || 'Product',
+      Price: Number(product.DP || product.SalePrice || product.MRP || product.Rate || product.Price || 0),
       GSTRate: Number(product.GSTRate || product.GST || 5),
-      Image: product.ImagePath || product.Image || '/Images/logo.jpg',
+      Image: product.BigImg || product.PrdImage || product.ImagePath || product.Image || '/Images/logo.jpg',
       Qty: Number(qty || 1)
     });
   }

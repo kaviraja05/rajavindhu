@@ -12,6 +12,9 @@ router.post('/RazprPayCreatOrder', retailController.razorpayCreateOrder);
 router.post('/DelhiveryCalculateCost', retailController.delhiveryCalculateCost);
 router.post('/DelhiveryCalculateCostMode', retailController.delhiveryCalculateCostMode);
 router.post('/DelhiveryForwardShipment', retailController.delhiveryForwardShipment);
+router.post('/CheckLogin', retailController.checkLogin);
+router.post('/SessionsInOut', retailController.sessionsInOut);
+router.post('/RazorpayVerify', retailController.razorpayVerify);
 
 // Stored-procedure mapped endpoints (416 routes from RetailController.cs)
 const customSet = new Set([
