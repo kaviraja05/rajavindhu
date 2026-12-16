@@ -10,7 +10,7 @@ export default function AdminStockAdjustmentPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await callRetailApi('RVStockInward', { Action: 'Adjust', ...form, SessId: '1', SessUser: 'Admin' });
+      const res = await callRetailApi('RVStockInward', { Action: 'SaveAdjustment', ...form, SessId: '1', SessUser: 'Admin' });
       setMsg(res?.Table?.[0]?.Res || 'Stock adjustment saved.');
     } catch (err) {
       setMsg(err.message);

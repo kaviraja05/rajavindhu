@@ -33,7 +33,7 @@ export default function ProductsPage() {
   }, []);
 
   const filtered = products.filter((p) => {
-    const name = (p.ProductName || p.Name || '').toLowerCase();
+    const name = (p.PName || p.ProductName || p.Name || '').toLowerCase();
     const sku = (p.SKU || p.ProductCode || '').toLowerCase();
     const q = search.trim().toLowerCase();
     return !q || name.includes(q) || sku.includes(q);
@@ -42,7 +42,7 @@ export default function ProductsPage() {
   const handleAdd = (p) => {
     addToBag(p, 1);
     window.dispatchEvent(new Event('rv-cart-updated'));
-    setNotice(`${p.ProductName || p.Name || 'Item'} added to cart.`);
+    setNotice(`${p.PName || p.ProductName || p.Name || 'Item'} added to cart.`);
     setTimeout(() => setNotice(''), 2500);
   };
 
@@ -82,22 +82,27 @@ export default function ProductsPage() {
         {!loading && (
           <div className="row g-4">
             {filtered.map((p, idx) => {
-              const price = Number(p.SalePrice || p.MRP || p.Rate || p.Price || 0);
-              const title = p.ProductName || p.Name || `Product ${idx + 1}`;
-              const img = p.ImagePath || p.Image || '/Images/logo.jpg';
+              const price = Number(p.DP || p.SalePrice || p.MRP || p.Rate || p.Price || 0);
+              const title = p.PName || p.ProductName || p.Name || `Product ${idx + 1}`;
+              const img = p.BigImg || p.PrdImage || p.ImagePath || p.Image || '/Images/logo.jpg';
               return (
-                <div className="col-sm-6 col-lg-4" key={p.PId || p.SKU || idx}>
+                <div className="col-sm-6 col-lg-4" key={p.Pid || p.PId || p.SKU || idx}>
                   <div
                     className="card h-100"
                     style={{ background: 'var(--rv-surface, #0c2b1a)', border: '1px solid rgba(201,163,58,0.3)', color: 'var(--rv-cream, #f6eedb)' }}
                   >
                     <div className="p-3 bg-white text-center rounded-top">
-                      <img src={img} alt={title} style={{ height: 180, objectFit: 'contain', maxWidth: '100%' }} />
+                      <img
+                        src={img}
+                        alt={title}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/Images/logo.jpg'; }}
+                        style={{ height: 180, objectFit: 'contain', maxWidth: '100%' }}
+                      />
                     </div>
                     <div className="card-body d-flex flex-column">
                       <div className="small text-warning mb-1">{p.SKU || p.ProductCode || ''}</div>
                       <h5 className="card-title">{title}</h5>
-                      <p className="small opacity-75 flex-grow-1">{p.Description || p.Packing || ''}</p>
+                      <p className="small opacity-75 flex-grow-1">{p.ShortDescription || p.Description || p.Packing || ''}</p>
                       <div className="d-flex justify-content-between align-items-center mt-3">
                         <span className="fs-5 fw-bold" style={{ color: 'var(--rv-gold-2, #e6c86a)' }}>
                           ₹{price.toFixed(2)}

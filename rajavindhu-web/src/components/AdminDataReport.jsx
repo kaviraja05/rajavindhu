@@ -2,15 +2,30 @@ import { useEffect, useState } from 'react';
 import AdminLayout from './AdminLayout';
 import { callRetailApi } from '../lib/api';
 
+function formatDate(d) {
+  return d.toISOString().slice(0, 10);
+}
+
 export default function AdminDataReport({ title, action, defaultParams = {}, autoLoad = true }) {
+  const hasDateParams = Object.prototype.hasOwnProperty.call(defaultParams, 'FromDate');
+  const today = new Date();
+  const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+  const [fromDate, setFromDate] = useState(defaultParams.FromDate || (hasDateParams ? formatDate(monthAgo) : ''));
+  const [toDate, setToDate] = useState(defaultParams.ToDate || (hasDateParams ? formatDate(today) : ''));
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(autoLoad);
   const [error, setError] = useState('');
 
-  const loadData = () => {
+  const loadData = (fDate = fromDate, tDate = toDate) => {
     setLoading(true);
     setError('');
-    callRetailApi(action, defaultParams)
+    const params = { ...defaultParams };
+    if (hasDateParams) {
+      params.FromDate = fDate;
+      params.ToDate = tDate;
+    }
+    callRetailApi(action, params)
       .then((res) => setRows(Array.isArray(res?.Table) ? res.Table : []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -24,11 +39,31 @@ export default function AdminDataReport({ title, action, defaultParams = {}, aut
 
   return (
     <AdminLayout title={title}>
-      <div className="mb-3 d-flex justify-content-between align-items-center">
+      <div className="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span className="small text-muted">Records: {rows.length}</span>
-        <button type="button" onClick={loadData} className="btn btn-sm btn-warning fw-semibold">
-          Refresh
-        </button>
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          {hasDateParams && (
+            <>
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                style={{ width: 150 }}
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+              />
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                style={{ width: 150 }}
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+              />
+            </>
+          )}
+          <button type="button" onClick={() => loadData(fromDate, toDate)} className="btn btn-sm btn-warning fw-semibold">
+            {hasDateParams ? 'Filter / Refresh' : 'Refresh'}
+          </button>
+        </div>
       </div>
 
       {error && <div className="alert alert-danger py-2">{error}</div>}

@@ -177,6 +177,58 @@ exports.delhiveryForwardShipment = async (req, res) => {
   }
 };
 
+exports.checkLogin = async (req, res) => {
+  try {
+    const data = await retailModel.executeMappedProcedure(
+      'CheckLogin_SP',
+      [
+        { name: '@Action', type: 'VarChar', value: readParam(req, 'Action', 'Login_Admin') },
+        { name: '@Item', type: 'VarChar', value: readParam(req, 'Item', '') },
+        { name: '@username', type: 'VarChar', value: readParam(req, 'username', '') },
+        { name: '@password', type: 'VarChar', value: readParam(req, 'password', '') }
+      ],
+      'DataSet'
+    );
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.sessionsInOut = async (req, res) => {
+  try {
+    const fwd = req.headers['x-forwarded-for'];
+    const ip = (typeof fwd === 'string' && fwd.split(',')[0].trim()) || req.socket.remoteAddress || '';
+    const data = await retailModel.executeMappedProcedure(
+      'SessionsInOut_SP',
+      [
+        { name: '@action', type: 'VarChar', value: readParam(req, 'action', 'In') },
+        { name: '@loginid', type: 'Int', value: Number(readParam(req, 'loginid', 0)) },
+        { name: '@sesid', type: 'VarChar', value: readParam(req, 'sesid', '') },
+        { name: '@ipaddress', type: 'VarChar', value: readParam(req, 'ipaddress', ip) },
+        { name: '@systemname', type: 'VarChar', value: readParam(req, 'systemname', 'Web') },
+        { name: '@usertype', type: 'VarChar', value: readParam(req, 'usertype', 'Admin') }
+      ],
+      'DataSet'
+    );
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.razorpayVerify = (req, res) => {
+  const orderId = readParam(req, 'razorpay_order_id', '');
+  const paymentId = readParam(req, 'razorpay_payment_id', '');
+  const signature = readParam(req, 'razorpay_signature', '');
+  const secret = process.env.RAZORPAY_SECRET || '';
+  if (!secret) {
+    return res.status(400).json({ verified: false, error: 'RAZORPAY_SECRET not configured in .env' });
+  }
+  const expected = crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
+  return res.json({ verified: expected === signature, paymentId, orderId });
+};
+
 exports.createStoredProcHandler = (ep) => async (req, res) => {
   try {
     const spParams = ep.spParams.map((p) => {
