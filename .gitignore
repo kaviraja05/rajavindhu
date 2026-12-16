@@ -1,0 +1,20 @@
+# Environment & Secrets (NEVER commit credentials)
+.env
+.env.local
+.env.*.local
+rajavindhu-api/.env
+rajavindhu-web/.env
+rajavindhu-web/.env.local
+
+# Dependencies & Build Outputs
+node_modules/
+rajavindhu-api/node_modules/
+rajavindhu-web/node_modules/
+rajavindhu-web/.next/
+rajavindhu-web/out/
+
+# Archives & OS/Logs
+*.rar
+*.log
+.DS_Store
+Thumbs.db
